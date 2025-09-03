@@ -1,0 +1,15 @@
+# Core Dependencies
+tree-sitter>=0.20.0
+python-dotenv>=1.0.0
+openai>=1.0.0
+
+# Development & Testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+black>=23.0.0
+isort>=5.12.0
+mypy>=1.0.0
+
+# Optional Dependencies (for enhanced functionality)
+# tiktoken>=0.4.0  # For token counting and estimation
+# langchain>=0.0.300  # For more advanced LLM workflows

@@ -1,0 +1,19 @@
+{
+  "name": "janus-ai",
+  "version": "1.0.0",
+  "description": "COBOL → Java codebase translator (MVP scaffold).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tree-sitter-cli": "^0.25.8",
+    "web-tree-sitter": "^0.25.8"
+  }
+}

@@ -1,0 +1,43 @@
+Metadata-Version: 2.4
+Name: janus-ai
+Version: 0.0.1
+Summary: Janus AI: COBOL to Java codebase translator
+Author: Janus AI
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: typer[all]>=0.12.0
+Requires-Dist: pydantic>=2.7
+Requires-Dist: rich>=13.7
+Requires-Dist: networkx>=3.2
+Requires-Dist: python-dateutil>=2.9
+Requires-Dist: tree-sitter>=0.22.3
+Requires-Dist: javalang>=0.13.0
+
+# Janus AI
+
+COBOL → Java codebase translator (MVP scaffold).
+
+## Quickstart
+
+Requirements: Python 3.11+
+
+### Install
+```
+python -m pip install -e .
+```
+
+### CLI
+```
+janus --help
+janus ingest samples/cobol
+janus parse samples/cobol/HELLOW.cob
+```
+
+Artifacts are written to `output/`.
+
+## Roadmap (v0.1)
+- Ingestion agent (scan/hash/classify)
+- Parser (stub → tree-sitter-cobol)
+- Minimal rule-based translator (skeletons)
+- Post-processing (formatter, merge)
+- Verification (javac compile)

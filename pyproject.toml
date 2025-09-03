@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "janus-ai"
+version = "0.0.1"
+description = "Janus AI: COBOL to Java codebase translator"
+authors = [{name = "Janus AI"}]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "typer[all]>=0.12.0",
+  "pydantic>=2.7",
+  "rich>=13.7",
+  "networkx>=3.2",
+  "python-dateutil>=2.9",
+  "tree-sitter>=0.22.3",
+  "javalang>=0.13.0",
+  # Note: COBOL grammar integration to be added (tree-sitter-cobol or ANTLR)
+]
+
+[project.scripts]
+janus = "janus.cli:app"
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+
+# Explicit package discovery to avoid including non-packages like 'samples'
+[tool.setuptools]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["janus*"]
+exclude = ["samples*", "tests*", "output*", "dist*", "build*"]

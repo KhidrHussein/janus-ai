@@ -1,0 +1,7 @@
+.venv
+.env
+output
+__pycache__
+build
+.pytest_cache
+node_modules

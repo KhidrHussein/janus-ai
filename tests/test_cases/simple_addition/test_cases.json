@@ -1,0 +1,37 @@
+{
+  "test_cases": [
+    {
+      "name": "Simple Addition",
+      "description": "Test adding two positive numbers",
+      "input": {
+        "wsNum1": 5,
+        "wsNum2": 3
+      },
+      "expected_output": {
+        "wsResult": 8
+      }
+    },
+    {
+      "name": "Zero Addition",
+      "description": "Test adding zero to a number",
+      "input": {
+        "wsNum1": 5,
+        "wsNum2": 0
+      },
+      "expected_output": {
+        "wsResult": 5
+      }
+    },
+    {
+      "name": "Large Numbers",
+      "description": "Test adding large numbers",
+      "input": {
+        "wsNum1": 1000,
+        "wsNum2": 2000
+      },
+      "expected_output": {
+        "wsResult": 3000
+      }
+    }
+  ]
+}
