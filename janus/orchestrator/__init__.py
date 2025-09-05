@@ -4,7 +4,7 @@ from .contracts import (
     ASTEnvelope,
     TranslationTask,
     TranslationResult,
-    TestReport,
+    TestResult,
 )
 from .orchestrator import Orchestrator, WorkflowState, create_orchestrator
 

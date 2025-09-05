@@ -39,25 +39,38 @@ class DependencyGraph:
     def __init__(self):
         self.programs: Dict[str, ProgramNode] = {}
         self.copybooks: Dict[str, List[str]] = defaultdict(list)  # copybook -> [programs that use it]
+        self._nodes: Dict[str, Any] = {}  # For backward compatibility
         
-    def add_program(self, ast_envelope: 'ASTEnvelope', file_type: 'FileType') -> None:
-        """Add a program to the dependency graph."""
-        # Extract program name from AST or path
-        program_name = self._extract_program_name(ast_envelope.path, ast_envelope.ast)
+    @property
+    def nodes(self) -> Dict[str, Any]:
+        """Get all nodes in the graph."""
+        return {**self._nodes, **{k: v for k, v in self.programs.items()}}
         
-        if program_name in self.programs:
-            logger.warning(f"Duplicate program name detected: {program_name}")
-            return
+    def add_node(self, program_name: str, file_path: str):
+        """Add a program node to the dependency graph."""
+        if program_name not in self.programs:
+            from ..orchestrator.contracts import FileType  # Avoid circular import
+            self.programs[program_name] = ProgramNode(
+                name=program_name,
+                path=file_path,
+                file_type=FileType.PROGRAM
+            )
+            self._nodes[program_name] = self.programs[program_name]
             
-        node = ProgramNode(
-            name=program_name,
-            path=ast_envelope.path,
-            file_type=file_type
-        )
+    def add_program(self, ast_envelope: 'ASTEnvelope', file_type: 'FileType'):
+        """Add a program to the dependency graph."""
+        program_name = self._extract_program_name(ast_envelope.source_path, ast_envelope.ast)
         
-        # Analyze the AST to find dependencies
-        self._analyze_dependencies(node, ast_envelope.ast)
-        self.programs[program_name] = node
+        if program_name not in self.programs:
+            self.programs[program_name] = ProgramNode(
+                name=program_name,
+                path=str(ast_envelope.source_path),
+                file_type=file_type
+            )
+            self._nodes[program_name] = self.programs[program_name]
+            
+        # Update the program's dependencies
+        self._analyze_dependencies(self.programs[program_name], ast_envelope.ast)
         
     def _extract_program_name(self, path: str, ast: dict) -> str:
         """Extract the program name from the AST or path."""

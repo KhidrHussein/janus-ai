@@ -103,11 +103,12 @@ class SemanticExtractor:
     """Extracts semantic information from COBOL programs."""
 
     def __init__(self):
-        self.data_division: Dict[str, DataItem] = {}
-        self.procedure_division: Dict[str, List[dict]] = {}
-        self.copybooks: Dict[str, Dict[str, DataItem]] = {}
+        self.data_models: Dict[str, Any] = {}
+        self.current_program: Optional[str] = None
         self.current_section: Optional[str] = None
-        self.current_paragraph: Optional[str] = None
+        self.current_record: Optional[DataItem] = None
+        self.symbol_table: Dict[str, DataItem] = {}
+        self._current_parent: Optional[DataItem] = None
 
     def extract(self, ast_envelope: 'ASTEnvelope') -> Dict[str, Any]:
         """Extract semantic information from a COBOL program's AST."""
@@ -117,68 +118,49 @@ class SemanticExtractor:
 
     def _reset(self) -> None:
         """Reset the extractor's state."""
-        self.data_division = {}
-        self.procedure_division = {}
-        self.copybooks = {}
+        self.data_models = {}
+        self.current_program = None
         self.current_section = None
-        self.current_paragraph = None
-
-    def _process_ast(self, node: dict) -> None:
-        """Process the AST nodes recursively."""
-        if not isinstance(node, dict):
+        self.current_record = None
+        self.symbol_table = {}
+        self._current_parent = None
+        
+    def _process_ast(self, node: Dict[str, Any]) -> None:
+        """Process AST nodes recursively."""
+        if not node:
             return
 
         node_type = node.get('type')
 
-        # Process divisions
-        if node_type == 'identification_division':
-            self._process_identification_division(node)
-        elif node_type == 'environment_division':
-            self._process_environment_division(node)
-        elif node_type == 'data_division':
+        # Process different node types
+        if node_type == 'compilationUnit':
+            self._process_compilation_unit(node)
+        elif node_type == 'programIdParagraph':
+            self.current_program = node.get('programName', {}).get('text', '').lower()
+        elif node_type == 'dataDivision':
             self._process_data_division(node)
-        elif node_type == 'procedure_division':
-            self._process_procedure_division(node)
+        elif node_type == 'dataDescriptionEntry':
+            self._process_data_description(node)
 
-        # Process children
-        for key, value in node.items():
-            if isinstance(value, dict):
-                self._process_ast(value)
-            elif isinstance(value, list):
-                for item in value:
-                    if isinstance(item, dict):
-                        self._process_ast(item)
+    def _process_compilation_unit(self, node: Dict[str, Any]) -> None:
+        """Process the compilation unit (root node)."""
+        for child in node.get('children', []):
+            self._process_ast(child)
 
-    def _process_identification_division(self, node: dict) -> None:
-        """Process the IDENTIFICATION DIVISION."""
-        # TODO: Extract program metadata (PROGRAM-ID, AUTHOR, etc.)
-        pass
-
-    def _process_environment_division(self, node: dict) -> None:
-        """Process the ENVIRONMENT DIVISION."""
-        # TODO: Process configuration and file control sections
-        pass
-
-    def _process_data_division(self, node: dict) -> None:
+    def _process_data_division(self, node: Dict[str, Any]) -> None:
         """Process the DATA DIVISION."""
-        for section in node.get('sections', []):
-            if section.get('type') == 'file_section':
-                self._process_file_section(section)
-            elif section.get('type') == 'working_storage_section':
-                self._process_working_storage_section(section)
-            elif section.get('type') == 'linkage_section':
-                self._process_linkage_section(section)
+        for child in node.get('children', []):
+            if child.get('type') in ['fileSection', 'workingStorageSection', 'linkageSection']:
+                self.current_section = child['type']
+                self._process_ast(child)
+                self.current_section = None
 
-    def _process_file_section(self, section: dict) -> None:
-        """Process the FILE SECTION."""
-        for record in section.get('records', []):
-            data_item = self._process_record(record)
-            if data_item:
-                self.data_division[data_item.name] = data_item
-
-    def _process_working_storage_section(self, section: dict) -> None:
-        """Process the WORKING-STORAGE SECTION."""
-        for item in section.get('items', []):
+    def _process_data_description(self, node: Dict[str, Any]) -> None:
+        """Process a data description entry."""
+        level = int(node.get('levelNumber', '01').strip())
+        name_node = node.get('dataName')
+        if not name_node:
+            return
             data_item = self._process_data_item(item)
             if data_item and data_item.level == 1:
                 self.data_division[data_item.name] = data_item
